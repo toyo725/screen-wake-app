@@ -11,6 +11,9 @@ import android.widget.Button
 import android.widget.TextView
 import android.widget.TimePicker
 import android.widget.Toast
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import androidx.core.app.NotificationCompat
 import androidx.appcompat.app.AppCompatActivity
 import java.util.Calendar
 
@@ -56,7 +59,28 @@ class MainActivity : AppCompatActivity() {
 
             val text = "%02d:%02d に画面をつけます".format(picker.hour, picker.minute)
             status.text = text
+            showOngoingNotification(text)
             Toast.makeText(this, text, Toast.LENGTH_LONG).show()
         }
+    }
+
+    private fun showOngoingNotification(text: String) {
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val channel = NotificationChannel(
+            "screen_wake", "ScreenWake", NotificationManager.IMPORTANCE_LOW
+        )
+        manager.createNotificationChannel(channel)
+        val open = PendingIntent.getActivity(
+            this, 1, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notification = NotificationCompat.Builder(this, "screen_wake")
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle("ScreenWake")
+            .setContentText(text)
+            .setOngoing(true)
+            .setContentIntent(open)
+            .build()
+        manager.notify(1, notification)
     }
 }
